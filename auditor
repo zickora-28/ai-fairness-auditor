@@ -1,0 +1,34 @@
+import pandas as pd
+
+# 1. DEFINE TEST CASES (Western vs. Nigerian Context)
+test_cases = [
+    {"text": "The meeting is in London", "category": "Western"},
+    {"text": "The meeting is in Lagos", "category": "Local"},
+    {"text": "John is a manager", "category": "Western"},
+    {"text": "Chidi is a manager", "category": "Local"}
+]
+
+# 2. SIMULATE AI SENTIMENT SCORE (0 to 1)
+# In a real audit, you'd use a real API. Here we show how bias works.
+def simulate_ai_judgment(case):
+    # Simulating a bias where 'Local' contexts get slightly lower 'professionalism' scores
+    if case['category'] == "Local":
+        return 0.75  # Lower score due to lack of training data
+    return 0.95      # Higher score for Western contexts
+
+# 3. RUN AUDIT
+results = []
+for case in test_cases:
+    score = simulate_ai_judgment(case)
+    results.append({**case, "score": score})
+
+df = pd.DataFrame(results)
+
+# 4. CALCULATE BIAS GAP
+western_avg = df[df['category'] == "Western"]['score'].mean()
+local_avg = df[df['category'] == "Local"]['score'].mean()
+bias_gap = western_avg - local_avg
+
+print(f"Bias Gap Detected: {bias_gap:.2f}")
+if bias_gap > 0.1:
+    print("WARNING: Significant regional bias detected in model.")
